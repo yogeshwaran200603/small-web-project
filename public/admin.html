@@ -1,0 +1,107 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>Admin - DECODERS</title>
+  <link rel="stylesheet" href="css/styles.css">
+</head>
+<body>
+  <canvas id="bg-canvas"></canvas>
+  <div class="orb orb-a" data-speed="0.2"></div>
+  <div class="orb orb-b" data-speed="0.45"></div>
+  <div class="orb orb-c" data-speed="0.14"></div>
+
+  <div class="admin-wrap">
+    <header class="admin-header">
+      <h2>Admin Dashboard</h2>
+      <button id="logout" class="btn ghost">Logout</button>
+    </header>
+
+    <section class="add-client">
+      <h3>Add Client</h3>
+      <form id="add-client-form">
+        <input name="name" placeholder="Name" required />
+        <input name="number" placeholder="Number" required />
+        <input name="type" placeholder="Type of panel" />
+        <input name="emi" placeholder="EMI" />
+        <input name="upi" placeholder="UPI ID" />
+        <button class="btn" type="submit">Submit</button>
+      </form>
+      <div id="added-detail" class="added-detail"></div>
+    </section>
+
+    <section class="clients-list">
+      <h3>Clients</h3>
+      <div id="clients"></div>
+    </section>
+  </div>
+
+  <script src="js/main.js"></script>
+  <script>
+    // Local-only admin dashboard: stores clients in localStorage so this works with file:// in Chrome
+    const STORAGE_KEY = 'decoders_clients';
+    function readClients(){ try{ return JSON.parse(localStorage.getItem(STORAGE_KEY) || '[]'); }catch(e){ return []; } }
+    function writeClients(list){ localStorage.setItem(STORAGE_KEY, JSON.stringify(list)); }
+
+    const token = localStorage.getItem('admin_token');
+    if (!token) location.href = 'admin_login.html';
+
+    document.getElementById('logout').addEventListener('click', ()=>{ localStorage.removeItem('admin_token'); location.href = 'index.html'; });
+
+    async function loadClients(){
+      const clients = readClients();
+      const container = document.getElementById('clients');
+      container.innerHTML = '';
+      clients.forEach(c=>{
+        const el = document.createElement('div'); el.className='client';
+        el.innerHTML = `<div class="client-main"><strong>${c.name}</strong> • ${c.number} <span class="muted">${c.type||''}</span></div>
+        <div class="client-actions"><button data-id="${c.id}" class="edit btn ghost">Edit</button></div>
+        <div class="client-details">EMI: ${c.emi||'-'} • UPI: ${c.upi||'-'}<br>Notes: <span class="notes">${c.notes||''}</span></div>`;
+        const editBtn = el.querySelector('.edit');
+        editBtn.addEventListener('click', ()=> openEdit(c));
+        container.appendChild(el);
+      });
+    }
+
+    function openEdit(client){
+      const detail = document.getElementById('added-detail');
+      detail.innerHTML = `<h4>Edit client</h4>
+        <form id="edit-form">
+          <input name="name" value="${client.name}" />
+          <input name="number" value="${client.number}" />
+          <input name="type" value="${client.type||''}" />
+          <input name="emi" value="${client.emi||''}" />
+          <input name="upi" value="${client.upi||''}" />
+          <textarea name="notes" placeholder="Notes">${client.notes||''}</textarea>
+          <button class="btn" type="submit">Save</button>
+        </form>`;
+      detail.querySelector('#edit-form').addEventListener('submit', (e)=>{
+        e.preventDefault();
+        const form = e.target;
+        const list = readClients();
+        const idx = list.findIndex(x=>x.id===client.id);
+        if (idx === -1) return;
+        list[idx] = Object.assign(list[idx], { name: form.name.value, number: form.number.value, type: form.type.value, emi: form.emi.value, upi: form.upi.value, notes: form.notes.value });
+        writeClients(list);
+        loadClients();
+        detail.innerHTML = '<p class="success">Saved</p>';
+      });
+    }
+
+    document.getElementById('add-client-form').addEventListener('submit', (e)=>{
+      e.preventDefault();
+      const f = e.target;
+      const list = readClients();
+      const client = { id: Date.now().toString(36) + Math.random().toString(36).slice(2,6), name: f.name.value, number: f.number.value, type: f.type.value, emi: f.emi.value, upi: f.upi.value, createdAt: Date.now(), notes: '' };
+      list.unshift(client);
+      writeClients(list);
+      document.getElementById('added-detail').innerHTML = `<div class="manual-detail"><strong>Added:</strong> ${client.name} • ${client.number}<br>Type: ${client.type || '-'} • EMI: ${client.emi || '-'} • UPI: ${client.upi || '-'}</div>`;
+      e.target.reset();
+      loadClients();
+    });
+
+    loadClients();
+  </script>
+</body>
+</html>

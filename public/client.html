@@ -1,0 +1,68 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>Request Callback - DECODERS</title>
+  <link rel="stylesheet" href="css/styles.css">
+</head>
+  <body class="simple">
+  <canvas id="bg-canvas"></canvas>
+  <div class="orb orb-a" data-speed="0.2"></div>
+  <div class="orb orb-b" data-speed="0.45"></div>
+  <div class="orb orb-c" data-speed="0.14"></div>
+
+  <div class="form-wrap" id="client-wrap">
+    <h2>Enter your details</h2>
+    <form id="client-form">
+      <label>Enter your name</label>
+      <input name="name" required />
+      <label>Enter your number</label>
+      <input name="number" required />
+      <button type="submit" class="btn">Submit</button>
+    </form>
+    <p id="result" class="result"></p>
+    <p><a href="index.html">← Back to Home</a></p>
+  </div>
+
+  <div id="thankyou" class="form-wrap" style="display:none; text-align:center;">
+    <div style="padding:18px; border-radius:10px; background:linear-gradient(180deg, rgba(255,255,255,0.02), transparent);">
+      <h2 style="margin:6px 0 10px;color:var(--accent2)">Decoders will contact you soon</h2>
+      <p style="color:var(--muted);margin:0 0 12px">Thanks — your request has been received.</p>
+      <div style="margin-top:12px">
+        <button class="btn" onclick="location.href='index.html'">Back to Home</button>
+      </div>
+    </div>
+    <div style="margin-top:14px;color:var(--muted);font-size:13px">Subject: Natural environment (forest/ocean) — Photorealistic style</div>
+  </div>
+  <script src="js/main.js"></script>
+  <script>
+    // Local-only submission: saves to localStorage so the site works via file:// in Chrome
+    const STORAGE_KEY = 'decoders_clients';
+    function readClients(){
+      try{ return JSON.parse(localStorage.getItem(STORAGE_KEY) || '[]'); }catch(e){ return []; }
+    }
+    function writeClients(list){ localStorage.setItem(STORAGE_KEY, JSON.stringify(list)); }
+
+    document.getElementById('client-form').addEventListener('submit', (e)=>{
+      e.preventDefault();
+      const form = e.target;
+      const name = form.name.value.trim();
+      const number = form.number.value.trim();
+      if (!name || !number) { document.getElementById('result').textContent = 'Please provide name and number'; return; }
+      const clients = readClients();
+      const client = { id: Date.now().toString(36) + Math.random().toString(36).slice(2,6), name, number, type:'unknown', emi:'', upi:'', createdAt: Date.now(), notes:'' };
+      clients.unshift(client);
+      writeClients(clients);
+      // hide the form and show a nicer thank you card with animation
+      document.getElementById('client-wrap').style.display = 'none';
+      const t = document.getElementById('thankyou');
+      t.style.display = 'block';
+      t.style.opacity = '0';
+      t.style.transform = 'translateY(10px)';
+      requestAnimationFrame(()=>{ t.style.transition = 'opacity .45s ease, transform .45s cubic-bezier(.2,.9,.25,1)'; t.style.opacity='1'; t.style.transform='translateY(0)'; });
+      form.reset();
+    });
+  </script>
+</body>
+</html>

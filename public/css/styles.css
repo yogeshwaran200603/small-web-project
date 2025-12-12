@@ -1,0 +1,125 @@
+:root{
+  /* Load Poppins from Google Fonts and apply site-wide */
+  @import url('https://fonts.googleapis.com/css2?family=Poppins:ital,wght@0,100;0,200;0,300;0,400;0,500;0,600;0,700;0,800;0,900;1,100;1,200;1,300;1,400;1,500;1,600;1,700;1,800;1,900&display=swap');
+  /* New theme: Warm sunset / purple accents */
+  --bg1:#0b0814; /* deep midnight */
+  --bg2:#2a0b2e; /* deep plum */
+  --accent:#ff7a66; /* coral */
+  --accent2:#ffb86b; /* warm gold */
+  --muted:#d9c6bd; /* soft warm muted */
+  --glass: rgba(255,255,255,0.03);
+}
+*{box-sizing:border-box;font-family:'Poppins',Inter,Segoe UI,Arial,Helvetica,sans-serif}
+html,body{height:100%;margin:0;background:radial-gradient(1200px 600px at 10% 10%, rgba(255,184,107,0.04), transparent), linear-gradient(180deg,var(--bg1),var(--bg2));color:#fff8f5;overflow-x:hidden;animation:page-fade .6s ease both}
+canvas#bg-canvas{position:fixed;left:0;top:0;width:100%;height:100%;z-index:0;pointer-events:none;opacity:0.9}
+.hero{position:relative;z-index:2;padding:90px 20px 24px;text-align:center}
+.title{font-size:64px;margin:0;letter-spacing:6px;color:transparent;background:linear-gradient(90deg,var(--accent),var(--accent2));-webkit-background-clip:text;position:relative}
+.title-shimmer{display:inline-block;background:linear-gradient(90deg, rgba(255,255,255,0.06), rgba(255,255,255,0.22), rgba(255,255,255,0.06));-webkit-background-clip:text;background-clip:text;color:transparent;animation:shimmer 2.6s linear infinite}
+.subtitle{color:var(--muted);margin:8px 0 18px}
+.cta-row{display:flex;gap:12px;justify-content:center}
+.btn{background:linear-gradient(90deg,var(--accent),var(--accent2));border:none;color:#04101a;padding:12px 18px;border-radius:10px;cursor:pointer;text-decoration:none;box-shadow:0 6px 20px rgba(123,97,255,0.06);transform:translateZ(0)}
+.btn.ghost{background:transparent;border:1px solid rgba(255,255,255,0.08);color:var(--muted)}
+.btn.small{padding:8px 12px;font-size:14px;border-radius:8px}
+.container{position:relative;z-index:2;max-width:1100px;margin:28px auto;padding:20px}
+/* Ensure standalone forms and admin wrapper appear above the animated background */
+.form-wrap, .admin-wrap{position:relative;z-index:2}
+.products h2,.contact h2{margin:6px 0 14px}
+.cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:18px}
+.card{background:linear-gradient(180deg,rgba(255,255,255,0.02),rgba(255,255,255,0.005));padding:20px;border-radius:14px;box-shadow:0 8px 28px rgba(15,8,20,0.6);transition:transform .24s cubic-bezier(.2,.9,.25,1), box-shadow .24s;transform-style:preserve-3d;backface-visibility:hidden}
+.card:hover{transform:translateY(-8px) rotateX(1.2deg);box-shadow:0 16px 44px rgba(15,8,20,0.65)}
+.card.highlight{border:1px solid rgba(123,97,255,0.18);box-shadow:0 12px 40px rgba(123,97,255,0.08)}
+.card h3{margin:0 0 8px}
+.price{margin-top:12px;color:var(--accent);font-weight:600}
+.contact a{color:var(--accent2)}
+
+.card-cta{margin-top:12px}
+
+.form-wrap{max-width:480px;margin:80px auto;padding:28px;background:linear-gradient(180deg,rgba(255,255,255,0.02),transparent);border-radius:12px;text-align:left;border:1px solid rgba(255,255,255,0.02)}
+.form-wrap label{display:block;color:var(--muted);margin:12px 0 6px}
+.form-wrap input, .form-wrap textarea{width:100%;padding:10px;border-radius:8px;border:1px solid rgba(255,255,255,0.04);background:transparent;color:inherit}
+.result{margin-top:12px;color:var(--accent)}
+
+.admin-wrap{max-width:1100px;margin:28px auto;padding:20px}
+.admin-header{display:flex;justify-content:space-between;align-items:center}
+.add-client, .clients-list{background:linear-gradient(180deg,rgba(255,255,255,0.02),transparent);padding:14px;border-radius:10px;margin:12px 0}
+.add-client input{margin:6px 6px 6px 0;padding:8px}
+.client{padding:10px;border-bottom:1px solid rgba(255,255,255,0.02)}
+.client-main{font-size:15px}
+.client-details{color:var(--muted);margin-top:6px}
+.muted{color:var(--muted);font-size:13px}
+.added-detail{margin-top:12px;padding:12px;background:rgba(0,0,0,0.12);border-radius:8px}
+.manual-detail{color:var(--accent2)}
+
+/* orbs */
+.orb{position:fixed;border-radius:50%;filter:blur(36px);opacity:.7;z-index:1;pointer-events:none;transform:translate3d(0,0,0)}
+.orb-a{width:420px;height:420px;left:-6%;top:6%;background:radial-gradient(circle at 30% 30%, rgba(255,122,102,0.16), rgba(255,184,107,0.06) 40%, transparent 60%)}
+.orb-b{width:300px;height:300px;right:-8%;top:10%;background:radial-gradient(circle at 70% 40%, rgba(170,90,180,0.12), rgba(170,90,180,0.05) 40%, transparent 70%)}
+.orb-c{width:200px;height:200px;left:18%;bottom:-6%;background:radial-gradient(circle at 50% 50%, rgba(255,122,102,0.10), transparent)}
+
+/* tilt effect target hint */
+[data-tilt]{will-change:transform}
+
+@keyframes shimmer{0%{background-position:-200px 0}50%{background-position:0 0}100%{background-position:200px 0}}
+
+/* subtle floating animation for cards */
+@keyframes floaty{0%{transform:translateY(0)}50%{transform:translateY(-4px)}100%{transform:translateY(0)}}
+
+/* card entrance */
+@keyframes card-enter{
+  0%{opacity:0;transform:translateY(12px) scale(.997);filter:blur(4px)}
+  60%{opacity:1;transform:translateY(-4px) scale(1.003);filter:blur(0)}
+  100%{opacity:1;transform:translateY(0) scale(1);filter:blur(0)}
+}
+
+/* gentle page fade-in */
+@keyframes page-fade{0%{opacity:0;transform:translateY(6px)}100%{opacity:1;transform:translateY(0)}}
+
+/* ripple for buttons */
+.btn{position:relative;overflow:hidden}
+.btn .ripple{position:absolute;border-radius:50%;transform:scale(0);background:rgba(255,122,102,0.14);animation:ripple .55s ease-out;pointer-events:none}
+@keyframes ripple{to{transform:scale(6);opacity:0}}
+
+/* launched modifier: animate cards in with stagger */
+.cards.launched .card{opacity:0;transform:translateY(12px) scale(.997)}
+.cards.launched .card{animation:card-enter .62s cubic-bezier(.2,.9,.25,1) both}
+.cards.launched .card:nth-child(1){animation-delay:0.05s}
+.cards.launched .card:nth-child(2){animation-delay:0.11s}
+.cards.launched .card:nth-child(3){animation-delay:0.17s}
+.cards.launched .card:nth-child(4){animation-delay:0.23s}
+.cards.launched .card:nth-child(5){animation-delay:0.29s}
+
+/* smoother focus and active states for touch */
+.btn:active{transform:translateY(1px) scale(.995)}
+.btn:focus{outline:2px solid rgba(123,97,255,0.14);outline-offset:4px}
+
+/* increase tappable area on mobile */
+@media (hover: none){
+  .btn{padding:14px 18px}
+  .card{transition:none}
+}
+
+/* accessibility: respect reduced motion */
+@media (prefers-reduced-motion: reduce){
+  .cards.launched .card{animation:none;opacity:1;transform:none}
+  canvas#bg-canvas{display:none}
+}
+
+/* custom cursor */
+#dec-cursor{position:fixed;left:0;top:0;width:40px;height:40px;margin:-20px 0 0 -20px;pointer-events:none;z-index:9999;transition:transform .12s ease-out, opacity .2s;will-change:transform,opacity}
+#dec-cursor .dot{width:10px;height:10px;background:var(--accent);border-radius:50%;transform:translateZ(0);box-shadow:0 6px 18px rgba(255,122,102,0.18)}
+#dec-cursor .ring{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);width:44px;height:44px;border-radius:50%;border:2px solid rgba(255,184,107,0.12);box-sizing:border-box}
+#dec-cursor.active .dot{transform:scale(0.9);background:var(--accent2)}
+#dec-cursor.active .ring{border-color:rgba(255,184,107,0.26);transform:translate(-50%,-50%) scale(1.08)}
+
+/* trail particles (DOM elements appended) */
+.cursor-trail{position:fixed;left:0;top:0;pointer-events:none;border-radius:50%;will-change:transform,opacity}
+
+/* hide custom cursor on touch devices */
+@media (pointer:coarse){
+  #dec-cursor{display:none}
+}
+
+@media (max-width:520px){.title{font-size:40px;padding:0}.cards{grid-template-columns:1fr}}
+
+/* small helper classes used by admin page */
+.success{color:var(--accent2)}
